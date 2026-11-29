@@ -1,0 +1,139 @@
+- id: doubling_time_all_tasks_variant_sota
+  source: results/doubling_by_variant.csv
+  locator:
+    row:
+      variant: all
+      sota_rule: variant_sota
+    column: doubling_days
+  expected: 128.7
+  tol: 0.05
+  note: Doubling time in days for all tasks with METR's variant-specific SOTA rule.
+
+- id: tasks_measured_baseline_count
+  source: results/anchor_counts_by_length.csv
+  locator:
+    aggregate: sum
+    column: baseline
+    rows:
+      - length_bucket: "<1m"
+      - length_bucket: "1-4m"
+      - length_bucket: "4-16m"
+      - length_bucket: "16-60m"
+      - length_bucket: "1-4h"
+      - length_bucket: "4-8h"
+      - length_bucket: "8-16h"
+      - length_bucket: ">=16h"
+  expected: 162
+  tol: 0
+  note: Total tasks with measured human baselines, summed across the eight length buckets.
+
+- id: tasks_researcher_estimate_count
+  source: results/anchor_counts_by_length.csv
+  locator:
+    aggregate: sum
+    column: estimate
+    rows:
+      - length_bucket: "<1m"
+      - length_bucket: "1-4m"
+      - length_bucket: "4-16m"
+      - length_bucket: "16-60m"
+      - length_bucket: "1-4h"
+      - length_bucket: "4-8h"
+      - length_bucket: "8-16h"
+      - length_bucket: ">=16h"
+  expected: 66
+  tol: 0
+  note: Total tasks with researcher-estimated human times, summed across the eight length buckets.
+
+- id: tasks_ge8h_measured_count
+  source: results/anchor_counts_by_length.csv
+  locator:
+    aggregate: sum
+    column: baseline
+    rows:
+      - length_bucket: "8-16h"
+      - length_bucket: ">=16h"
+  expected: 5
+  tol: 0
+  note: Measured-baseline tasks of eight hours or more.
+
+- id: tasks_ge8h_estimated_count
+  source: results/anchor_counts_by_length.csv
+  locator:
+    aggregate: sum
+    column: estimate
+    rows:
+      - length_bucket: "8-16h"
+      - length_bucket: ">=16h"
+  expected: 26
+  tol: 0
+  note: Researcher-estimated tasks of eight hours or more.
+
+- id: claude_opus_4_6_p50_all_tasks_h
+  source: results/memo_table_horizons.csv
+  locator:
+    row:
+      variant: all
+      agent: Claude Opus 4.6 (Inspect)
+    column: p50_h
+  expected: 12.0
+  tol: 0.05
+  note: Claude Opus 4.6 median horizon in hours using all tasks.
+
+- id: claude_opus_4_6_p50_measured_only_h
+  source: results/memo_table_horizons.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: Claude Opus 4.6 (Inspect)
+    column: p50_h
+  expected: 48.6
+  tol: 0.05
+  note: Claude Opus 4.6 median horizon in hours using measured anchors only.
+
+- id: paired_doubling_ratio_measured_only_vs_all
+  source: results/doubling_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      sota_rule: variant_sota
+    column: ratio_vs_all
+  expected: 0.88
+  tol: 0.005
+  note: Paired doubling-time ratio, measured anchors only versus all tasks, METR SOTA rule.
+
+- id: paired_doubling_ratio_ci_lo
+  source: results/doubling_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      sota_rule: variant_sota
+    column: ratio_lo
+  expected: 0.50
+  tol: 0.005
+  note: Lower 95 percent confidence bound for the paired doubling-time ratio.
+
+- id: paired_doubling_ratio_ci_hi
+  source: results/doubling_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      sota_rule: variant_sota
+    column: ratio_hi
+  expected: 1.15
+  tol: 0.005
+  note: Upper 95 percent confidence bound for the paired doubling-time ratio.
+
+- id: replication_gate_models_compared
+  source: results/replication_summary.json
+  locator: n_models_compared
+  expected: 20
+  tol: 0
+  note: Number of models compared in the replication gate.
+
+- id: replication_gate_all_models_rel_diff_zero
+  source: results/replication_summary.json
+  locator: max_abs_rel_diff_p50_all_models
+  expected: 0.0
+  tol: 0.0000005
+  note: Maximum absolute relative p50 difference across all compared models; zero to six decimal places.
