@@ -17,7 +17,7 @@ A Spanish summary is at the end.
 | Environment | Python 3.12.13 (uv venv), scikit-learn 1.8.0, numpy 2.4.1, pandas 2.3.3, dvc 3.66.1. Pins exported from METR's `uv.lock` into `requirements.lock.txt` |
 | Patch | `cairosvg` is stubbed. METR imports it only to draw a logo (`utils/plots.py:396`). libcairo is not on the default macOS dyld path. No numeric code is touched |
 | Cross-check | I also ran METR's own DVC stages (`wrangle_bootstrap_logistic@headline`, `wrangle_logistic_regression@headline`). They gave the same `headline.csv` numbers as `01_replicate.py` |
-| Reproduce | `./run.sh` takes about 4–5 min. It runs setup, then 4 scripts, and writes `results/`, `figures/` and the logs |
+| Reproduce | `./run.sh` takes about 7 min from a fresh clone on a 10-core laptop. It runs setup, then 4 scripts, and writes `results/`, `figures/` and the logs |
 
 Exclusions: the public runs file has 20 of the 26 models in the published YAML. It is missing **Claude Mythos Preview**, Gemini 3.1 Pro, GPT-5.4 and three old models that METR stitches in from TH1.0. GPT-5.6 Sol, METR's June 2026 post, is not in either file. In this pilot, "frontier" therefore means **Claude Opus 4.6**, the highest-p50 model in the public runs.
 
@@ -68,7 +68,7 @@ Doubling time from 2023 (`doubling_by_variant.csv`, `figures/fig2_anchor_split.p
 
 | SOTA rule | all tasks | baselined-only | paired ratio [95 % CI] |
 |---|---|---|---|
-| fixed set (the 14 SOTA models under "all") | 128.7 d [105.3, 157.3] | 114.9 d [59.1, 155.9] | 0.89 [0.50, 1.16] |
+| fixed set (the 14 SOTA models under "all") | 128.7 d [105.3, 157.3] | 114.9 d [59.1, 155.9] | 0.89 [0.50, 1.15] |
 | METR's rule re-applied to the variant | 128.7 | 113.6 d [59.5, 154.7] (13 SOTA) | 0.88 [0.50, 1.15] |
 | fixed set, excluding central p50 > 16 h (as in the YAML note) | 128.7 | 124.9 d [82.2, 164.9] | 0.97 [0.67, 1.24] |
 
@@ -148,7 +148,7 @@ Consequence for step 3: do **not** flip 16 % of observed successes to failures a
 - The bootstrap is METR's clustered family → task → run scheme. That is "task-level" in the clustered sense, not a plain task resample.
 - No OSF pre-registration was made before step 2, contrary to the design in the scoping doc. Treat this pilot as exploratory. The kill criteria were written beforehand (in the internal scoping document).
 - METR's repo has no LICENSE file, so METR code and data are kept out of git. Only my code and aggregate CSVs are committed.
-- Agent wall-clock was about 1.5 h. Compute is about 4–5 min. These are not Thomas's hours.
+- Agent wall-clock was about 1.5 h. Compute is about 7 min. These are not Thomas's hours.
 
 ## 10. Sources and commands
 
@@ -162,7 +162,7 @@ Consequence for step 3: do **not** flip 16 % of observed successes to failures a
 
 1. **K1 (réplica): APROBADO** [V]. Con el código de METR (commit `52cb829`, 5 mar 2026) y su `runs.jsonl` de TH1.1, reproduzco el p50 publicado en metr.org para los 20 modelos del archivo público de corridas con diferencia relativa 0 (6 decimales). Esto incluye los 4 modelos de referencia: Claude Opus 4.6 = 718,81 min (11,98 h), o3 = 119,73, Claude 3.7 Sonnet = 60,39 y GPT-4 0314 = 3,99. El p80 también coincide exactamente. La duplicación desde 2023 es 128,744 días, idéntica a la publicada. Su IC bootstrap es [105,3; 157,3] frente a [104,4; 158,0] publicado.
 2. **Anclas** [V]. De las 228 tareas, 162 tienen línea base humana medida y 66 son estimaciones. Entre las 31 tareas de 8 h o más, 5 son medidas y 26 estimadas. La tarea medida más larga dura 18,5 h. Las tareas estimadas llevan el 36,8 % del peso de METR, y las estimadas de 8 h o más, el 16,1 %.
-3. **Solo tareas medidas**: el p50 sube en todos los modelos. Sube 1,1–1,5× en los antiguos y 1,7–4× en la frontera: Opus 4.6 pasa de 12,0 h a 48,6 h, con IC del cociente [0,59; >10⁵]. **Con anclas medidas el p50 de frontera no está identificado**, porque cae más allá de la tarea medida más larga. La duplicación baja de 128,7 a 114,9 días (−11 %), pero el IC pareado del cociente, [0,50; 1,16], incluye 1.
+3. **Solo tareas medidas**: el p50 sube en todos los modelos. Sube 1,1–1,5× en los antiguos y 1,7–4× en la frontera: Opus 4.6 pasa de 12,0 h a 48,6 h, con IC del cociente [0,59; >10⁵]. **Con anclas medidas el p50 de frontera no está identificado**, porque cae más allá de la tarea medida más larga. La duplicación baja de 128,7 a 114,9 días (−11 %), pero el IC pareado del cociente, [0,50; 1,15], incluye 1.
 4. **Sensibilidad k** (tiempos estimados × k, k ∈ {0,5; 0,75; 1,5; 2}): el p50 de Opus 4.6 cambia entre −26 % y +55 %, y la duplicación como máximo un −6,2 %. Si solo se escalan las estimadas de 8 h o más: −21 % a +39 % en p50 y como máximo 5,6 % en duplicación.
 5. **Lectura K2** (solo la mitad de anclas; la mitad π está diferida): el criterio de p50 (≥15 %) **se cumple** y el de duplicación (≥10 %) **no se cumple**. K2 no mata el estudio, pero sí la afirmación sobre la duplicación. El error de ancla mueve el **nivel**: la fecha en que la frontera cruza un umbral se desplaza unos −1,9 a +2,7 meses. La **tendencia** apenas se mueve. METR ya lo anticipó en su nota del 22 ene 2026, donde dice que el error correlacionado con la longitud "wouldn't affect the doubling time much".
 6. **K4: el modelo debe corregirse** [V/P]. El código público no tiene ninguna regla de descalificación. `score_binarized` viene precalculado y es función determinista de `score_cont` (0 conflictos). METR dice que su práctica estándar es dar puntuación cero a las trampas. Por tanto, las trampas detectadas, si están en este archivo, son indistinguibles de fallos honestos. El "16 %" (de "shared models", en tareas de 8 h o más) no se puede volver a restar como si no estuviera aplicado. El paso 3 debe modelar solo las trampas **no detectadas** que quedan entre los éxitos. Las variantes "trampas descartadas" o "trampas como éxitos" no se pueden reconstruir con datos públicos.
