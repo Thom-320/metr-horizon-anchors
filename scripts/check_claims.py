@@ -8,6 +8,7 @@ import csv
 import json
 import math
 import re
+import statistics
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,6 +18,7 @@ import yaml
 
 PLACEHOLDER_RE = re.compile(r"\{\{\s*([A-Za-z0-9_.:-]+)\s*\}\}")
 REQUIRED_KEYS = {"id", "source", "locator", "expected", "tol", "note"}
+OPTIONAL_KEYS = {"fmt", "scale", "section"}
 
 
 class ClaimError(Exception):
@@ -54,6 +56,9 @@ def load_claims(path: Path) -> list[dict[str, Any]]:
         missing = sorted(REQUIRED_KEYS - set(item))
         if missing:
             raise ClaimError(f"claim #{index} is missing keys: {', '.join(missing)}")
+        unknown = sorted(set(item) - REQUIRED_KEYS - OPTIONAL_KEYS)
+        if unknown:
+            raise ClaimError(f"claim #{index} has unknown keys: {', '.join(unknown)}")
         claim_id = item["id"]
         if not isinstance(claim_id, str) or not claim_id:
             raise ClaimError(f"claim #{index} has an empty or non-string id")
@@ -140,6 +145,52 @@ def number(value: Any, label: str) -> float:
     return result
 
 
+AGGREGATES = {
+    "sum": sum,
+    "min": min,
+    "max": max,
+    "median": statistics.median,
+    "count": len,
+}
+COMPARATORS = {
+    ">": lambda a, b: a > b,
+    ">=": lambda a, b: a >= b,
+    "<": lambda a, b: a < b,
+    "<=": lambda a, b: a <= b,
+    "==": lambda a, b: a == b,
+    "!=": lambda a, b: a != b,
+}
+INTERVAL_RE = re.compile(r"\[\s*([^,\]]+?)\s*,\s*([^\]]+?)\s*\]")
+
+
+def interval_bound(cell: str, which: Any) -> float:
+    """Read one bound from a cell such as '[-0.397, +0.032]' or '4.06 [0.59, 393623.32]'."""
+    if which not in ("lo", "hi"):
+        raise ClaimError(f"interval must be 'lo' or 'hi', got {which!r}")
+    match = INTERVAL_RE.search(cell)
+    if not match:
+        raise ClaimError(f"cell has no [lo, hi] interval: {cell!r}")
+    return number(match.group(1 if which == "lo" else 2), f"interval {which}")
+
+
+def row_passes(row: dict[str, str], where: Any) -> bool:
+    if where is None:
+        return True
+    if not isinstance(where, list) or not where:
+        raise ClaimError("where must be a non-empty list of {column, op, value} conditions")
+    for cond in where:
+        if not isinstance(cond, dict) or set(cond) != {"column", "op", "value"}:
+            raise ClaimError(f"bad where condition: {cond!r}")
+        if cond["op"] not in COMPARATORS:
+            raise ClaimError(f"unsupported where op: {cond['op']!r}")
+        if cond["column"] not in row:
+            raise ClaimError(f"where column not found: {cond['column']!r}")
+        left = number(row[cond["column"]], f"CSV column {cond['column']!r}")
+        if not COMPARATORS[cond["op"]](left, number(cond["value"], "where value")):
+            return False
+    return True
+
+
 def csv_value(path: Path, locator: Any) -> Any:
     if not isinstance(locator, dict):
         raise ClaimError("CSV locator must be a mapping")
@@ -162,14 +213,24 @@ def csv_value(path: Path, locator: Any) -> Any:
         if "rows" in locator:
             raise ClaimError("CSV locator cannot combine row and rows")
         _, row = match_one_row(rows, locator["row"])
+        if "interval" in locator:
+            return interval_bound(row[column], locator["interval"])
         return row[column]
 
-    if locator["aggregate"] != "sum":
-        raise ClaimError(f"unsupported CSV aggregate: {locator['aggregate']!r}")
+    aggregate = locator["aggregate"]
+    if aggregate not in AGGREGATES:
+        raise ClaimError(f"unsupported CSV aggregate: {aggregate!r}")
 
     row_filters = locator.get("rows")
     if row_filters is None:
-        selected = list(enumerate(rows))
+        exact = locator.get("filter", {})
+        if not isinstance(exact, dict):
+            raise ClaimError("CSV filter must be a mapping of column to exact value")
+        selected = [
+            (index, row)
+            for index, row in enumerate(rows)
+            if all(row.get(str(c)) == str(v) for c, v in exact.items())
+        ]
     else:
         if not isinstance(row_filters, list) or not row_filters:
             raise ClaimError("CSV rows must be a non-empty list of row filters")
@@ -182,7 +243,16 @@ def csv_value(path: Path, locator: Any) -> Any:
             used_indexes.add(index)
             selected.append((index, row))
 
-    return sum(number(row[column], f"CSV column {column!r}") for _, row in selected)
+    selected = [(index, row) for index, row in selected if row_passes(row, locator.get("where"))]
+    if aggregate == "count":
+        return len(selected)
+    columns = locator.get("columns", [column])
+    if not isinstance(columns, list) or not columns or any(c not in rows[0] for c in columns):
+        raise ClaimError(f"CSV columns must be a non-empty list of existing columns: {columns!r}")
+    values = [number(row[c], f"CSV column {c!r}") for _, row in selected for c in columns]
+    if not values:
+        raise ClaimError("CSV aggregate selected no rows")
+    return AGGREGATES[aggregate](values)
 
 
 def compare(found: Any, expected: Any, tol: Any) -> bool:
@@ -215,6 +285,21 @@ def resolve_claim(root: Path, claim: dict[str, Any]) -> CheckResult:
 
 def check_claims(claims: list[dict[str, Any]], root: Path) -> list[CheckResult]:
     return [resolve_claim(root, claim) for claim in claims]
+
+
+def display_value(claim: dict[str, Any], value: Any) -> str:
+    """Value as it should appear in prose: found * scale, formatted with fmt."""
+    fmt = claim.get("fmt")
+    if fmt is None:
+        return format_value(value)
+    try:
+        scaled = number(value, "found") * number(claim.get("scale", 1), "scale")
+    except ClaimError:
+        scaled = value
+    try:
+        return str(fmt).format(scaled)
+    except (ValueError, TypeError, IndexError, KeyError) as exc:
+        raise ClaimError(f"bad fmt {fmt!r} for claim {claim['id']}: {exc}") from exc
 
 
 def format_value(value: Any) -> str:
@@ -278,10 +363,24 @@ def scan_text(path: Path, results: list[CheckResult]) -> bool:
             print(f"{{{{{claim_id}}}}} |  | ERROR")
             complete = False
         else:
-            print(f"{{{{{claim_id}}}}} | {format_value(result.found)} | RESOLVED")
+            status = "RESOLVED" if result.passed else "FAIL"
+            if not result.passed:
+                complete = False
+            print(f"{{{{{claim_id}}}}} | {display_value(result.claim, result.found)} | {status}")
     if not placeholders:
         print("(none found)")
     return complete
+
+
+def render_text(text_path: Path, out_path: Path, results: list[CheckResult]) -> None:
+    """Write text_path to out_path with every {{claim_id}} replaced by its display value."""
+    by_id = {str(result.claim["id"]): result for result in results}
+
+    def replace(match: re.Match[str]) -> str:
+        return display_value(by_id[match.group(1)].claim, by_id[match.group(1)].found)
+
+    out_path.write_text(PLACEHOLDER_RE.sub(replace, read_text(text_path)), encoding="utf-8")
+    print(f"\nrendered: {out_path}")
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -289,6 +388,10 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--claims", help="path to claims.yaml (default: <repo>/claims.yaml)")
     parser.add_argument("--root", help="repository root containing results/ (default: script's repo)")
     parser.add_argument("--text", help="Markdown file containing {{claim_id}} placeholders to resolve")
+    parser.add_argument(
+        "--render",
+        help="with --text: write the text here with placeholders replaced, only if every claim passes",
+    )
     return parser.parse_args(argv)
 
 
@@ -306,7 +409,19 @@ def main(argv: list[str] | None = None) -> int:
     results = check_claims(claims, root)
     print_results_table(results)
     claims_pass = all(result.passed for result in results)
-    text_pass = scan_text(Path(args.text), results) if args.text else True
+    if args.render and not args.text:
+        print("--render needs --text", file=sys.stderr)
+        return 1
+    try:
+        text_pass = scan_text(Path(args.text), results) if args.text else True
+        if args.render:
+            if not (claims_pass and text_pass):
+                print("\nnot rendered: some claims fail or placeholders do not resolve", file=sys.stderr)
+                return 1
+            render_text(Path(args.text), Path(args.render), results)
+    except ClaimError as exc:
+        print(f"render error: {exc}", file=sys.stderr)
+        return 1
     return 0 if claims_pass and text_pass else 1
 
 

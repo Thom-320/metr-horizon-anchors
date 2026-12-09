@@ -1,4 +1,487 @@
+# Book of numbers for PILOT-MEMO.md and the post. Each claim ties one figure to one file under results/.
+# expected = the figure rounded as the memo prints it (or as the post would print it); tol = half a unit of that rounding.
+# fmt/scale only change how --render writes the value into prose; the check uses the raw value.
+# Bootstrap CIs: METR's family -> task -> run resample, 1,000 replicates, seeds 42+i (src/mhv_common.py).
+- id: replication_gate_models_compared
+  section: replication
+  source: results/replication_summary.json
+  locator: n_models_compared
+  expected: 20
+  tol: 0
+  fmt: '{:.0f}'
+  note: Models compared in the replication gate (the 20 in the public runs file).
+
+- id: replication_gate_all_models_rel_diff_zero
+  section: replication
+  source: results/replication_summary.json
+  locator: max_abs_rel_diff_p50_all_models
+  expected: 0.0
+  tol: 5.0e-07
+  fmt: '{:.0f}'
+  note: Max |relative p50 difference| across the 20 models; zero to six decimals.
+
+- id: replication_gate_reference_rel_diff_zero
+  section: replication
+  source: results/replication_summary.json
+  locator: max_abs_rel_diff_p50_reference
+  expected: 0.0
+  tol: 5.0e-07
+  fmt: '{:.0f}'
+  note: Max |relative p50 difference| across the 4 reference models.
+
+- id: replication_k1_pass
+  section: replication
+  source: results/replication_summary.json
+  locator: K1_pass
+  expected: true
+  tol: 0
+  note: K1 replication gate passed (boolean).
+
+- id: replication_p80_rel_diff_max
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    aggregate: max
+    column: p80_rel_diff
+  expected: 0.0
+  tol: 5.0e-07
+  fmt: '{:.0f}'
+  note: Largest relative p80 difference over the 20 models (p80 also matches).
+
+- id: replication_p80_rel_diff_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    aggregate: min
+    column: p80_rel_diff
+  expected: 0.0
+  tol: 5.0e-07
+  fmt: '{:.0f}'
+  note: Smallest relative p80 difference over the 20 models.
+
+- id: opus46_p50_published_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: Claude Opus 4.6 (Inspect)
+    column: p50_published
+  expected: 718.81
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'Claude Opus 4.6 (Inspect): published p50 in minutes (metr.org YAML).'
+
+- id: opus46_p50_reproduced_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: Claude Opus 4.6 (Inspect)
+    column: p50_reproduced
+  expected: 718.81
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'Claude Opus 4.6 (Inspect): reproduced p50 in minutes.'
+
+- id: opus46_p80_reproduced_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: Claude Opus 4.6 (Inspect)
+    column: p80_reproduced
+  expected: 69.87
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'Claude Opus 4.6 (Inspect): reproduced p80 in minutes (equals published).'
+
+- id: opus46_p50_published_ci_lo_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: Claude Opus 4.6 (Inspect)
+    column: p50_ci_published
+    interval: lo
+  expected: 316.69
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'Claude Opus 4.6 (Inspect): published 95% CI lo of p50, minutes.'
+
+- id: opus46_p50_published_ci_hi_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: Claude Opus 4.6 (Inspect)
+    column: p50_ci_published
+    interval: hi
+  expected: 3633.79
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'Claude Opus 4.6 (Inspect): published 95% CI hi of p50, minutes.'
+
+- id: opus46_p50_reproduced_ci_lo_min
+  section: replication
+  source: results/metr_headline_fits_reproduced.csv
+  locator:
+    row:
+      agent: Claude Opus 4.6 (Inspect)
+    column: p50q0.025
+  expected: 319.32
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'Claude Opus 4.6 (Inspect): reproduced 95% CI lower bound of p50, minutes (1,000 hierarchical bootstraps, seeds 42+i).'
+
+- id: opus46_p50_reproduced_ci_hi_min
+  section: replication
+  source: results/metr_headline_fits_reproduced.csv
+  locator:
+    row:
+      agent: Claude Opus 4.6 (Inspect)
+    column: p50q0.975
+  expected: 3949.75
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'Claude Opus 4.6 (Inspect): reproduced 95% CI upper bound of p50, minutes (seeds 42+i).'
+
+- id: o3_p50_published_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: o3 (Inspect)
+    column: p50_published
+  expected: 119.73
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'o3 (Inspect): published p50 in minutes (metr.org YAML).'
+
+- id: o3_p50_reproduced_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: o3 (Inspect)
+    column: p50_reproduced
+  expected: 119.73
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'o3 (Inspect): reproduced p50 in minutes.'
+
+- id: o3_p80_reproduced_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: o3 (Inspect)
+    column: p80_reproduced
+  expected: 29.98
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'o3 (Inspect): reproduced p80 in minutes (equals published).'
+
+- id: o3_p50_published_ci_lo_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: o3 (Inspect)
+    column: p50_ci_published
+    interval: lo
+  expected: 74.62
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'o3 (Inspect): published 95% CI lo of p50, minutes.'
+
+- id: o3_p50_published_ci_hi_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: o3 (Inspect)
+    column: p50_ci_published
+    interval: hi
+  expected: 190.94
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'o3 (Inspect): published 95% CI hi of p50, minutes.'
+
+- id: o3_p50_reproduced_ci_lo_min
+  section: replication
+  source: results/metr_headline_fits_reproduced.csv
+  locator:
+    row:
+      agent: o3 (Inspect)
+    column: p50q0.025
+  expected: 72.98
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'o3 (Inspect): reproduced 95% CI lower bound of p50, minutes (1,000 hierarchical bootstraps, seeds 42+i).'
+
+- id: o3_p50_reproduced_ci_hi_min
+  section: replication
+  source: results/metr_headline_fits_reproduced.csv
+  locator:
+    row:
+      agent: o3 (Inspect)
+    column: p50q0.975
+  expected: 191.58
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'o3 (Inspect): reproduced 95% CI upper bound of p50, minutes (seeds 42+i).'
+
+- id: sonnet37_p50_published_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: Claude 3.7 Sonnet (Inspect)
+    column: p50_published
+  expected: 60.39
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'Claude 3.7 Sonnet (Inspect): published p50 in minutes (metr.org YAML).'
+
+- id: sonnet37_p50_reproduced_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: Claude 3.7 Sonnet (Inspect)
+    column: p50_reproduced
+  expected: 60.39
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'Claude 3.7 Sonnet (Inspect): reproduced p50 in minutes.'
+
+- id: sonnet37_p80_reproduced_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: Claude 3.7 Sonnet (Inspect)
+    column: p80_reproduced
+  expected: 12.09
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'Claude 3.7 Sonnet (Inspect): reproduced p80 in minutes (equals published).'
+
+- id: sonnet37_p50_published_ci_lo_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: Claude 3.7 Sonnet (Inspect)
+    column: p50_ci_published
+    interval: lo
+  expected: 33.01
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'Claude 3.7 Sonnet (Inspect): published 95% CI lo of p50, minutes.'
+
+- id: sonnet37_p50_published_ci_hi_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: Claude 3.7 Sonnet (Inspect)
+    column: p50_ci_published
+    interval: hi
+  expected: 104.23
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'Claude 3.7 Sonnet (Inspect): published 95% CI hi of p50, minutes.'
+
+- id: sonnet37_p50_reproduced_ci_lo_min
+  section: replication
+  source: results/metr_headline_fits_reproduced.csv
+  locator:
+    row:
+      agent: Claude 3.7 Sonnet (Inspect)
+    column: p50q0.025
+  expected: 33.39
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'Claude 3.7 Sonnet (Inspect): reproduced 95% CI lower bound of p50, minutes (1,000 hierarchical bootstraps, seeds
+    42+i).'
+
+- id: sonnet37_p50_reproduced_ci_hi_min
+  section: replication
+  source: results/metr_headline_fits_reproduced.csv
+  locator:
+    row:
+      agent: Claude 3.7 Sonnet (Inspect)
+    column: p50q0.975
+  expected: 107.3
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'Claude 3.7 Sonnet (Inspect): reproduced 95% CI upper bound of p50, minutes (seeds 42+i).'
+
+- id: gpt4_0314_p50_published_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: GPT-4 0314
+    column: p50_published
+  expected: 3.99
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'GPT-4 0314: published p50 in minutes (metr.org YAML).'
+
+- id: gpt4_0314_p50_reproduced_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: GPT-4 0314
+    column: p50_reproduced
+  expected: 3.99
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'GPT-4 0314: reproduced p50 in minutes.'
+
+- id: gpt4_0314_p80_reproduced_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: GPT-4 0314
+    column: p80_reproduced
+  expected: 0.89
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'GPT-4 0314: reproduced p80 in minutes (equals published).'
+
+- id: gpt4_0314_p50_published_ci_lo_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: GPT-4 0314
+    column: p50_ci_published
+    interval: lo
+  expected: 1.93
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'GPT-4 0314: published 95% CI lo of p50, minutes.'
+
+- id: gpt4_0314_p50_published_ci_hi_min
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: GPT-4 0314
+    column: p50_ci_published
+    interval: hi
+  expected: 8.0
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'GPT-4 0314: published 95% CI hi of p50, minutes.'
+
+- id: gpt4_0314_p50_reproduced_ci_lo_min
+  section: replication
+  source: results/metr_headline_fits_reproduced.csv
+  locator:
+    row:
+      agent: GPT-4 0314
+    column: p50q0.025
+  expected: 1.96
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'GPT-4 0314: reproduced 95% CI lower bound of p50, minutes (1,000 hierarchical bootstraps, seeds 42+i).'
+
+- id: gpt4_0314_p50_reproduced_ci_hi_min
+  section: replication
+  source: results/metr_headline_fits_reproduced.csv
+  locator:
+    row:
+      agent: GPT-4 0314
+    column: p50q0.975
+  expected: 7.91
+  tol: 0.005
+  fmt: '{:,.2f}'
+  note: 'GPT-4 0314: reproduced 95% CI upper bound of p50, minutes (seeds 42+i).'
+
+- id: opus46_p50_reproduced_h
+  section: replication
+  source: results/replication_gate.csv
+  locator:
+    row:
+      agent: Claude Opus 4.6 (Inspect)
+    column: p50_reproduced
+  expected: 718.8
+  tol: 0.05
+  fmt: '{:.2f}'
+  scale: 0.016666666666666666
+  note: Opus 4.6 reproduced p50 in hours (718.81 min / 60).
+
+- id: doubling_published_days
+  section: replication
+  source: results/replication_summary.json
+  locator: doubling_from_2023.published_point_days
+  expected: 128.744
+  tol: 0.0005
+  fmt: '{:.1f}'
+  note: METR published doubling time from 2023, days.
+
+- id: doubling_reproduced_days
+  section: replication
+  source: results/replication_summary.json
+  locator: doubling_from_2023.reproduced_point_days
+  expected: 128.744
+  tol: 0.0005
+  fmt: '{:.1f}'
+  note: Reproduced doubling time from 2023, days.
+
+- id: doubling_published_ci_lo_days
+  section: replication
+  source: results/replication_summary.json
+  locator: doubling_from_2023.published_ci.0
+  expected: 104.4
+  tol: 0.05
+  fmt: '{:.1f}'
+  note: Published doubling-time 95% CI, lower bound, days.
+
+- id: doubling_published_ci_hi_days
+  section: replication
+  source: results/replication_summary.json
+  locator: doubling_from_2023.published_ci.1
+  expected: 158.0
+  tol: 0.05
+  fmt: '{:.1f}'
+  note: Published doubling-time 95% CI, upper bound, days.
+
+- id: doubling_reproduced_ci_lo_days
+  section: replication
+  source: results/replication_summary.json
+  locator: doubling_from_2023.reproduced_ci.0
+  expected: 105.3
+  tol: 0.05
+  fmt: '{:.1f}'
+  note: Reproduced doubling-time 95% CI, lower bound, days (seeds 42+i).
+
+- id: doubling_reproduced_ci_hi_days
+  section: replication
+  source: results/replication_summary.json
+  locator: doubling_from_2023.reproduced_ci.1
+  expected: 157.3
+  tol: 0.05
+  fmt: '{:.1f}'
+  note: Reproduced doubling-time 95% CI, upper bound, days (seeds 42+i).
+
+- id: doubling_bootstrap_valid_n
+  section: replication
+  source: results/replication_summary.json
+  locator: doubling_from_2023.n_bootstrap_valid
+  expected: 1000
+  tol: 0.5
+  fmt: '{:,.0f}'
+  note: Valid bootstrap replicates for the doubling-time CI.
+
 - id: doubling_time_all_tasks_variant_sota
+  section: replication
   source: results/doubling_by_variant.csv
   locator:
     row:
@@ -7,69 +490,766 @@
     column: doubling_days
   expected: 128.7
   tol: 0.05
+  fmt: '{:.1f}'
   note: Doubling time in days for all tasks with METR's variant-specific SOTA rule.
 
-- id: tasks_measured_baseline_count
+- id: doubling_sota_models_n
+  section: replication
+  source: results/doubling_by_variant.csv
+  locator:
+    row:
+      variant: all
+      sota_rule: variant_sota
+    column: n_sota
+  expected: 14
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: SOTA models in the 2023+ doubling-time fit.
+
+- id: tasks_lt1m_measured_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    row:
+      length_bucket: <1m
+    column: baseline
+  expected: 67
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Measured-baseline tasks in bucket <1m.
+
+- id: tasks_lt1m_estimated_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    row:
+      length_bucket: <1m
+    column: estimate
+  expected: 0
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Researcher-estimate tasks in bucket <1m.
+
+- id: tasks_1to4m_measured_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    row:
+      length_bucket: 1-4m
+    column: baseline
+  expected: 11
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Measured-baseline tasks in bucket 1-4m.
+
+- id: tasks_1to4m_estimated_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    row:
+      length_bucket: 1-4m
+    column: estimate
+  expected: 4
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Researcher-estimate tasks in bucket 1-4m.
+
+- id: tasks_4to16m_measured_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    row:
+      length_bucket: 4-16m
+    column: baseline
+  expected: 29
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Measured-baseline tasks in bucket 4-16m.
+
+- id: tasks_4to16m_estimated_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    row:
+      length_bucket: 4-16m
+    column: estimate
+  expected: 10
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Researcher-estimate tasks in bucket 4-16m.
+
+- id: tasks_16to60m_measured_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    row:
+      length_bucket: 16-60m
+    column: baseline
+  expected: 28
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Measured-baseline tasks in bucket 16-60m.
+
+- id: tasks_16to60m_estimated_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    row:
+      length_bucket: 16-60m
+    column: estimate
+  expected: 6
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Researcher-estimate tasks in bucket 16-60m.
+
+- id: tasks_1to4h_measured_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    row:
+      length_bucket: 1-4h
+    column: baseline
+  expected: 12
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Measured-baseline tasks in bucket 1-4h.
+
+- id: tasks_1to4h_estimated_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    row:
+      length_bucket: 1-4h
+    column: estimate
+  expected: 6
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Researcher-estimate tasks in bucket 1-4h.
+
+- id: tasks_4to8h_measured_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    row:
+      length_bucket: 4-8h
+    column: baseline
+  expected: 10
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Measured-baseline tasks in bucket 4-8h.
+
+- id: tasks_4to8h_estimated_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    row:
+      length_bucket: 4-8h
+    column: estimate
+  expected: 14
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Researcher-estimate tasks in bucket 4-8h.
+
+- id: tasks_8to16h_measured_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    row:
+      length_bucket: 8-16h
+    column: baseline
+  expected: 4
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Measured-baseline tasks in bucket 8-16h.
+
+- id: tasks_8to16h_estimated_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    row:
+      length_bucket: 8-16h
+    column: estimate
+  expected: 22
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Researcher-estimate tasks in bucket 8-16h.
+
+- id: tasks_ge16h_measured_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    row:
+      length_bucket: '>=16h'
+    column: baseline
+  expected: 1
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Measured-baseline tasks in bucket >=16h.
+
+- id: tasks_ge16h_estimated_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    row:
+      length_bucket: '>=16h'
+    column: estimate
+  expected: 4
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Researcher-estimate tasks in bucket >=16h.
+
+- id: tasks_total_count
+  section: anchors
   source: results/anchor_counts_by_length.csv
   locator:
     aggregate: sum
     column: baseline
-    rows:
-      - length_bucket: "<1m"
-      - length_bucket: "1-4m"
-      - length_bucket: "4-16m"
-      - length_bucket: "16-60m"
-      - length_bucket: "1-4h"
-      - length_bucket: "4-8h"
-      - length_bucket: "8-16h"
-      - length_bucket: ">=16h"
+    columns:
+    - baseline
+    - estimate
+    rows: &id001
+    - length_bucket: <1m
+    - length_bucket: 1-4m
+    - length_bucket: 4-16m
+    - length_bucket: 16-60m
+    - length_bucket: 1-4h
+    - length_bucket: 4-8h
+    - length_bucket: 8-16h
+    - length_bucket: '>=16h'
+  expected: 228
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: All TH1.1 tasks (measured + estimated).
+
+- id: tasks_measured_baseline_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    aggregate: sum
+    column: baseline
+    rows: *id001
   expected: 162
   tol: 0
+  fmt: '{:.0f}'
   note: Total tasks with measured human baselines, summed across the eight length buckets.
 
 - id: tasks_researcher_estimate_count
+  section: anchors
   source: results/anchor_counts_by_length.csv
   locator:
     aggregate: sum
     column: estimate
-    rows:
-      - length_bucket: "<1m"
-      - length_bucket: "1-4m"
-      - length_bucket: "4-16m"
-      - length_bucket: "16-60m"
-      - length_bucket: "1-4h"
-      - length_bucket: "4-8h"
-      - length_bucket: "8-16h"
-      - length_bucket: ">=16h"
+    rows: *id001
   expected: 66
   tol: 0
+  fmt: '{:.0f}'
   note: Total tasks with researcher-estimated human times, summed across the eight length buckets.
 
-- id: tasks_ge8h_measured_count
+- id: tasks_ge8h_total_count
+  section: anchors
   source: results/anchor_counts_by_length.csv
   locator:
     aggregate: sum
     column: baseline
-    rows:
-      - length_bucket: "8-16h"
-      - length_bucket: ">=16h"
+    columns:
+    - baseline
+    - estimate
+    rows: &id002
+    - length_bucket: 8-16h
+    - length_bucket: '>=16h'
+  expected: 31
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Tasks of eight hours or more (measured + estimated).
+
+- id: tasks_ge8h_measured_count
+  section: anchors
+  source: results/anchor_counts_by_length.csv
+  locator:
+    aggregate: sum
+    column: baseline
+    rows: *id002
   expected: 5
   tol: 0
+  fmt: '{:.0f}'
   note: Measured-baseline tasks of eight hours or more.
 
 - id: tasks_ge8h_estimated_count
+  section: anchors
   source: results/anchor_counts_by_length.csv
   locator:
     aggregate: sum
     column: estimate
-    rows:
-      - length_bucket: "8-16h"
-      - length_bucket: ">=16h"
+    rows: *id002
   expected: 26
   tol: 0
+  fmt: '{:.0f}'
   note: Researcher-estimated tasks of eight hours or more.
 
+- id: weight_share_estimate_opus46
+  section: anchors
+  source: results/weight_shares.csv
+  locator:
+    row:
+      agent: Claude Opus 4.6 (Inspect)
+    column: weight_share_estimate
+  expected: 0.368
+  tol: 0.0005
+  fmt: '{:.1f}%'
+  scale: 100
+  note: 'Opus 4.6: share of METR weight on estimate-anchored tasks.'
+
+- id: weight_share_estimate_max
+  section: anchors
+  source: results/weight_shares.csv
+  locator:
+    aggregate: max
+    column: weight_share_estimate
+  expected: 0.368
+  tol: 0.0005
+  fmt: '{:.1f}%'
+  scale: 100
+  note: Largest per-model weight share on estimate-anchored tasks (20 models).
+
+- id: weight_share_estimate_min
+  section: anchors
+  source: results/weight_shares.csv
+  locator:
+    aggregate: min
+    column: weight_share_estimate
+  expected: 0.353
+  tol: 0.0005
+  fmt: '{:.1f}%'
+  scale: 100
+  note: Smallest per-model weight share on estimate-anchored tasks (GPT-4 0314). The memo's 'each model' is the max.
+
+- id: weight_share_ge8h_estimate_max
+  section: anchors
+  source: results/weight_shares.csv
+  locator:
+    aggregate: max
+    column: weight_share_ge8h_estimate
+  expected: 0.161
+  tol: 0.0005
+  fmt: '{:.1f}%'
+  scale: 100
+  note: Largest per-model weight share on estimate-anchored tasks of 8 h or more.
+
+- id: weight_share_ge8h_estimate_min
+  section: anchors
+  source: results/weight_shares.csv
+  locator:
+    aggregate: min
+    column: weight_share_ge8h_estimate
+  expected: 0.137
+  tol: 0.0005
+  fmt: '{:.1f}%'
+  scale: 100
+  note: Smallest per-model weight share on estimate-anchored tasks of 8 h or more.
+
+- id: weight_share_models_n
+  section: anchors
+  source: results/weight_shares.csv
+  locator:
+    aggregate: count
+    column: agent
+  expected: 20
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Models in weight_shares.csv.
+
+- id: gpt4_0314_p50_all_tasks_h
+  section: anchor_split
+  source: results/memo_table_horizons.csv
+  locator:
+    row:
+      variant: all
+      agent: GPT-4 0314
+    column: p50_h
+  expected: 0.07
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'GPT-4 0314: p50 in hours, all tasks.'
+
+- id: gpt4_0314_p50_measured_only_h
+  section: anchor_split
+  source: results/memo_table_horizons.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: GPT-4 0314
+    column: p50_h
+  expected: 0.09
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'GPT-4 0314: p50 in hours, measured anchors only.'
+
+- id: gpt4_0314_p50_measured_only_ratio
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: GPT-4 0314
+    column: p50_ratio_vs_all
+  expected: 1.35
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'GPT-4 0314: p50 measured-only / all, paired bootstrap (ratio; seeds 42+i).'
+
+- id: gpt4_0314_p50_measured_only_ratio_ci_lo
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: GPT-4 0314
+    column: p50_ratio_lo
+  expected: 0.95
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'GPT-4 0314: p50 measured-only / all, paired bootstrap (ratio_ci_lo; seeds 42+i).'
+
+- id: gpt4_0314_p50_measured_only_ratio_ci_hi
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: GPT-4 0314
+    column: p50_ratio_hi
+  expected: 2.02
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'GPT-4 0314: p50 measured-only / all, paired bootstrap (ratio_ci_hi; seeds 42+i).'
+
+- id: sonnet37_p50_all_tasks_h
+  section: anchor_split
+  source: results/memo_table_horizons.csv
+  locator:
+    row:
+      variant: all
+      agent: Claude 3.7 Sonnet (Inspect)
+    column: p50_h
+  expected: 1.01
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'Claude 3.7 Sonnet (Inspect): p50 in hours, all tasks.'
+
+- id: sonnet37_p50_measured_only_h
+  section: anchor_split
+  source: results/memo_table_horizons.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: Claude 3.7 Sonnet (Inspect)
+    column: p50_h
+  expected: 1.24
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'Claude 3.7 Sonnet (Inspect): p50 in hours, measured anchors only.'
+
+- id: sonnet37_p50_measured_only_ratio
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: Claude 3.7 Sonnet (Inspect)
+    column: p50_ratio_vs_all
+  expected: 1.23
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'Claude 3.7 Sonnet (Inspect): p50 measured-only / all, paired bootstrap (ratio; seeds 42+i).'
+
+- id: sonnet37_p50_measured_only_ratio_ci_lo
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: Claude 3.7 Sonnet (Inspect)
+    column: p50_ratio_lo
+  expected: 0.76
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'Claude 3.7 Sonnet (Inspect): p50 measured-only / all, paired bootstrap (ratio_ci_lo; seeds 42+i).'
+
+- id: sonnet37_p50_measured_only_ratio_ci_hi
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: Claude 3.7 Sonnet (Inspect)
+    column: p50_ratio_hi
+  expected: 2.53
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'Claude 3.7 Sonnet (Inspect): p50 measured-only / all, paired bootstrap (ratio_ci_hi; seeds 42+i).'
+
+- id: o3_p50_all_tasks_h
+  section: anchor_split
+  source: results/memo_table_horizons.csv
+  locator:
+    row:
+      variant: all
+      agent: o3 (Inspect)
+    column: p50_h
+  expected: 2.0
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'o3 (Inspect): p50 in hours, all tasks.'
+
+- id: o3_p50_measured_only_h
+  section: anchor_split
+  source: results/memo_table_horizons.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: o3 (Inspect)
+    column: p50_h
+  expected: 2.71
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'o3 (Inspect): p50 in hours, measured anchors only.'
+
+- id: o3_p50_measured_only_ratio
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: o3 (Inspect)
+    column: p50_ratio_vs_all
+  expected: 1.36
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'o3 (Inspect): p50 measured-only / all, paired bootstrap (ratio; seeds 42+i).'
+
+- id: o3_p50_measured_only_ratio_ci_lo
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: o3 (Inspect)
+    column: p50_ratio_lo
+  expected: 0.75
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'o3 (Inspect): p50 measured-only / all, paired bootstrap (ratio_ci_lo; seeds 42+i).'
+
+- id: o3_p50_measured_only_ratio_ci_hi
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: o3 (Inspect)
+    column: p50_ratio_hi
+  expected: 2.72
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'o3 (Inspect): p50 measured-only / all, paired bootstrap (ratio_ci_hi; seeds 42+i).'
+
+- id: gpt5_p50_all_tasks_h
+  section: anchor_split
+  source: results/memo_table_horizons.csv
+  locator:
+    row:
+      variant: all
+      agent: GPT-5 (Inspect)
+    column: p50_h
+  expected: 3.38
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'GPT-5 (Inspect): p50 in hours, all tasks.'
+
+- id: gpt5_p50_measured_only_h
+  section: anchor_split
+  source: results/memo_table_horizons.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: GPT-5 (Inspect)
+    column: p50_h
+  expected: 5.84
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'GPT-5 (Inspect): p50 in hours, measured anchors only.'
+
+- id: gpt5_p50_measured_only_ratio
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: GPT-5 (Inspect)
+    column: p50_ratio_vs_all
+  expected: 1.73
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'GPT-5 (Inspect): p50 measured-only / all, paired bootstrap (ratio; seeds 42+i).'
+
+- id: gpt5_p50_measured_only_ratio_ci_lo
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: GPT-5 (Inspect)
+    column: p50_ratio_lo
+  expected: 0.72
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'GPT-5 (Inspect): p50 measured-only / all, paired bootstrap (ratio_ci_lo; seeds 42+i).'
+
+- id: gpt5_p50_measured_only_ratio_ci_hi
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: GPT-5 (Inspect)
+    column: p50_ratio_hi
+  expected: 9.37
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'GPT-5 (Inspect): p50 measured-only / all, paired bootstrap (ratio_ci_hi; seeds 42+i).'
+
+- id: opus45_p50_all_tasks_h
+  section: anchor_split
+  source: results/memo_table_horizons.csv
+  locator:
+    row:
+      variant: all
+      agent: Claude Opus 4.5 (Inspect)
+    column: p50_h
+  expected: 4.88
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'Claude Opus 4.5 (Inspect): p50 in hours, all tasks.'
+
+- id: opus45_p50_measured_only_h
+  section: anchor_split
+  source: results/memo_table_horizons.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: Claude Opus 4.5 (Inspect)
+    column: p50_h
+  expected: 11.74
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'Claude Opus 4.5 (Inspect): p50 in hours, measured anchors only.'
+
+- id: opus45_p50_measured_only_ratio
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: Claude Opus 4.5 (Inspect)
+    column: p50_ratio_vs_all
+  expected: 2.4
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'Claude Opus 4.5 (Inspect): p50 measured-only / all, paired bootstrap (ratio; seeds 42+i).'
+
+- id: opus45_p50_measured_only_ratio_ci_lo
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: Claude Opus 4.5 (Inspect)
+    column: p50_ratio_lo
+  expected: 0.84
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'Claude Opus 4.5 (Inspect): p50 measured-only / all, paired bootstrap (ratio_ci_lo; seeds 42+i).'
+
+- id: opus45_p50_measured_only_ratio_ci_hi
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: Claude Opus 4.5 (Inspect)
+    column: p50_ratio_hi
+  expected: 64.44
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'Claude Opus 4.5 (Inspect): p50 measured-only / all, paired bootstrap (ratio_ci_hi; seeds 42+i).'
+
+- id: gpt52_p50_all_tasks_h
+  section: anchor_split
+  source: results/memo_table_horizons.csv
+  locator:
+    row:
+      variant: all
+      agent: GPT-5.2
+    column: p50_h
+  expected: 5.87
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'GPT-5.2: p50 in hours, all tasks.'
+
+- id: gpt52_p50_measured_only_h
+  section: anchor_split
+  source: results/memo_table_horizons.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: GPT-5.2
+    column: p50_h
+  expected: 12.27
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'GPT-5.2: p50 in hours, measured anchors only.'
+
+- id: gpt52_p50_measured_only_ratio
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: GPT-5.2
+    column: p50_ratio_vs_all
+  expected: 2.09
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'GPT-5.2: p50 measured-only / all, paired bootstrap (ratio; seeds 42+i).'
+
+- id: gpt52_p50_measured_only_ratio_ci_lo
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: GPT-5.2
+    column: p50_ratio_lo
+  expected: 0.64
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'GPT-5.2: p50 measured-only / all, paired bootstrap (ratio_ci_lo; seeds 42+i).'
+
+- id: gpt52_p50_measured_only_ratio_ci_hi
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: GPT-5.2
+    column: p50_ratio_hi
+  expected: 50.71
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'GPT-5.2: p50 measured-only / all, paired bootstrap (ratio_ci_hi; seeds 42+i).'
+
 - id: claude_opus_4_6_p50_all_tasks_h
+  section: anchor_split
   source: results/memo_table_horizons.csv
   locator:
     row:
@@ -78,9 +1258,11 @@
     column: p50_h
   expected: 12.0
   tol: 0.05
-  note: Claude Opus 4.6 median horizon in hours using all tasks.
+  fmt: '{:.2f}'
+  note: 'Claude Opus 4.6 (Inspect): p50 in hours, all tasks.'
 
 - id: claude_opus_4_6_p50_measured_only_h
+  section: anchor_split
   source: results/memo_table_horizons.csv
   locator:
     row:
@@ -89,51 +1271,1175 @@
     column: p50_h
   expected: 48.6
   tol: 0.05
-  note: Claude Opus 4.6 median horizon in hours using measured anchors only.
+  fmt: '{:.2f}'
+  note: 'Claude Opus 4.6 (Inspect): p50 in hours, measured anchors only.'
 
-- id: paired_doubling_ratio_measured_only_vs_all
-  source: results/doubling_by_variant.csv
+- id: opus46_p50_measured_only_ratio
+  section: anchor_split
+  source: results/horizons_by_variant.csv
   locator:
     row:
       variant: baseline_only
+      agent: Claude Opus 4.6 (Inspect)
+    column: p50_ratio_vs_all
+  expected: 4.06
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'Claude Opus 4.6 (Inspect): p50 measured-only / all, paired bootstrap (ratio; seeds 42+i).'
+
+- id: opus46_p50_measured_only_ratio_ci_lo
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: Claude Opus 4.6 (Inspect)
+    column: p50_ratio_lo
+  expected: 0.59
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'Claude Opus 4.6 (Inspect): p50 measured-only / all, paired bootstrap (ratio_ci_lo; seeds 42+i).'
+
+- id: opus46_p50_measured_only_ratio_ci_hi
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: Claude Opus 4.6 (Inspect)
+    column: p50_ratio_hi
+  expected: 393623
+  tol: 0.5
+  fmt: '{:,.0f}'
+  note: 'Claude Opus 4.6 (Inspect): p50 measured-only / all, paired bootstrap (ratio_ci_hi; seeds 42+i).'
+
+- id: opus46_p80_measured_only_ratio
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: Claude Opus 4.6 (Inspect)
+    column: p80_ratio_vs_all
+  expected: 3.14
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'Opus 4.6: p80 measured-only / all (ratio).'
+
+- id: opus46_p80_measured_only_ratio_ci_lo
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: Claude Opus 4.6 (Inspect)
+    column: p80_ratio_lo
+  expected: 1.07
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'Opus 4.6: p80 measured-only / all (ratio_ci_lo).'
+
+- id: opus46_p80_measured_only_ratio_ci_hi
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: Claude Opus 4.6 (Inspect)
+    column: p80_ratio_hi
+  expected: 958
+  tol: 0.5
+  fmt: '{:,.0f}'
+  note: 'Opus 4.6: p80 measured-only / all (ratio_ci_hi).'
+
+- id: gemini3pro_p50_measured_only_ratio
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: baseline_only
+      agent: Gemini 3 Pro
+    column: p50_ratio_vs_all
+  expected: 1.15
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'Gemini 3 Pro: p50 ratio measured-only / all (counter-example to ''1.7-4x at the frontier'').'
+
+- id: p50_measured_only_ratio_min_20_models
+  section: anchor_split
+  source: results/horizons_by_variant.csv
+  locator:
+    aggregate: min
+    column: p50_ratio_vs_all
+    filter:
+      variant: baseline_only
+  expected: 1.11
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: Smallest measured-only/all p50 ratio over the 20 models (all > 1 means p50 rises for every model).
+
+- id: doubling_measured_only_metr_rule_days
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: &id003
+      variant: baseline_only
       sota_rule: variant_sota
+    column: doubling_days
+  expected: 113.6
+  tol: 0.05
+  fmt: '{:.1f}'
+  note: Doubling time, measured anchors only, SOTA rule variant_sota (days; seeds 42+i).
+
+- id: doubling_measured_only_metr_rule_ci_lo_days
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: *id003
+    column: ci_lo
+  expected: 59.5
+  tol: 0.05
+  fmt: '{:.1f}'
+  note: Doubling time, measured anchors only, SOTA rule variant_sota (ci_lo_days; seeds 42+i).
+
+- id: doubling_measured_only_metr_rule_ci_hi_days
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: *id003
+    column: ci_hi
+  expected: 154.7
+  tol: 0.05
+  fmt: '{:.1f}'
+  note: Doubling time, measured anchors only, SOTA rule variant_sota (ci_hi_days; seeds 42+i).
+
+- id: doubling_measured_only_metr_rule_n_sota
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: *id003
+    column: n_sota
+  expected: 13
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: SOTA models in the measured-only fit, rule variant_sota.
+
+- id: paired_doubling_ratio_measured_only_vs_all
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: *id003
     column: ratio_vs_all
   expected: 0.88
   tol: 0.005
-  note: Paired doubling-time ratio, measured anchors only versus all tasks, METR SOTA rule.
+  fmt: '{:.2f}'
+  note: Paired doubling-time ratio measured-only / all, rule variant_sota (ratio).
 
 - id: paired_doubling_ratio_ci_lo
+  section: anchor_split
   source: results/doubling_by_variant.csv
   locator:
-    row:
-      variant: baseline_only
-      sota_rule: variant_sota
+    row: *id003
     column: ratio_lo
-  expected: 0.50
+  expected: 0.5
   tol: 0.005
-  note: Lower 95 percent confidence bound for the paired doubling-time ratio.
+  fmt: '{:.2f}'
+  note: Paired doubling-time ratio measured-only / all, rule variant_sota (ratio_ci_lo).
 
 - id: paired_doubling_ratio_ci_hi
+  section: anchor_split
   source: results/doubling_by_variant.csv
   locator:
-    row:
-      variant: baseline_only
-      sota_rule: variant_sota
+    row: *id003
     column: ratio_hi
   expected: 1.15
   tol: 0.005
-  note: Upper 95 percent confidence bound for the paired doubling-time ratio.
+  fmt: '{:.2f}'
+  note: Paired doubling-time ratio measured-only / all, rule variant_sota (ratio_ci_hi).
 
-- id: replication_gate_models_compared
-  source: results/replication_summary.json
-  locator: n_models_compared
+- id: doubling_measured_only_fixed_set_days
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: &id004
+      variant: baseline_only
+      sota_rule: fixed_sota_all
+    column: doubling_days
+  expected: 114.9
+  tol: 0.05
+  fmt: '{:.1f}'
+  note: Doubling time, measured anchors only, SOTA rule fixed_sota_all (days; seeds 42+i).
+
+- id: doubling_measured_only_fixed_set_ci_lo_days
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: *id004
+    column: ci_lo
+  expected: 59.1
+  tol: 0.05
+  fmt: '{:.1f}'
+  note: Doubling time, measured anchors only, SOTA rule fixed_sota_all (ci_lo_days; seeds 42+i).
+
+- id: doubling_measured_only_fixed_set_ci_hi_days
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: *id004
+    column: ci_hi
+  expected: 155.9
+  tol: 0.05
+  fmt: '{:.1f}'
+  note: Doubling time, measured anchors only, SOTA rule fixed_sota_all (ci_hi_days; seeds 42+i).
+
+- id: doubling_measured_only_fixed_set_n_sota
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: *id004
+    column: n_sota
+  expected: 14
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: SOTA models in the measured-only fit, rule fixed_sota_all.
+
+- id: doubling_measured_only_fixed_set_ratio
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: *id004
+    column: ratio_vs_all
+  expected: 0.89
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: Paired doubling-time ratio measured-only / all, rule fixed_sota_all (ratio).
+
+- id: doubling_measured_only_fixed_set_ratio_ci_lo
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: *id004
+    column: ratio_lo
+  expected: 0.5
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: Paired doubling-time ratio measured-only / all, rule fixed_sota_all (ratio_ci_lo).
+
+- id: doubling_measured_only_fixed_set_ratio_ci_hi
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: *id004
+    column: ratio_hi
+  expected: 1.15
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: Paired doubling-time ratio measured-only / all, rule fixed_sota_all (ratio_ci_hi).
+
+- id: doubling_measured_only_fixed_excl16h_days
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: &id005
+      variant: baseline_only
+      sota_rule: fixed_sota_all_excl_p50_gt16h
+    column: doubling_days
+  expected: 124.9
+  tol: 0.05
+  fmt: '{:.1f}'
+  note: Doubling time, measured anchors only, SOTA rule fixed_sota_all_excl_p50_gt16h (days; seeds 42+i).
+
+- id: doubling_measured_only_fixed_excl16h_ci_lo_days
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: *id005
+    column: ci_lo
+  expected: 82.2
+  tol: 0.05
+  fmt: '{:.1f}'
+  note: Doubling time, measured anchors only, SOTA rule fixed_sota_all_excl_p50_gt16h (ci_lo_days; seeds 42+i).
+
+- id: doubling_measured_only_fixed_excl16h_ci_hi_days
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: *id005
+    column: ci_hi
+  expected: 164.9
+  tol: 0.05
+  fmt: '{:.1f}'
+  note: Doubling time, measured anchors only, SOTA rule fixed_sota_all_excl_p50_gt16h (ci_hi_days; seeds 42+i).
+
+- id: doubling_measured_only_fixed_excl16h_n_sota
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: *id005
+    column: n_sota
+  expected: 13
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: SOTA models in the measured-only fit, rule fixed_sota_all_excl_p50_gt16h.
+
+- id: doubling_measured_only_fixed_excl16h_ratio
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: *id005
+    column: ratio_vs_all
+  expected: 0.97
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: Paired doubling-time ratio measured-only / all, rule fixed_sota_all_excl_p50_gt16h (ratio).
+
+- id: doubling_measured_only_fixed_excl16h_ratio_ci_lo
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: *id005
+    column: ratio_lo
+  expected: 0.67
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: Paired doubling-time ratio measured-only / all, rule fixed_sota_all_excl_p50_gt16h (ratio_ci_lo).
+
+- id: doubling_measured_only_fixed_excl16h_ratio_ci_hi
+  section: anchor_split
+  source: results/doubling_by_variant.csv
+  locator:
+    row: *id005
+    column: ratio_hi
+  expected: 1.24
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: Paired doubling-time ratio measured-only / all, rule fixed_sota_all_excl_p50_gt16h (ratio_ci_hi).
+
+- id: doubling_measured_only_change_fixed
+  section: anchor_split
+  source: results/k2_readout.csv
+  locator:
+    row:
+      variant: baseline_only
+    column: doubling_change_fixed_sota
+  expected: -0.108
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: Doubling-time change, measured-only vs all, fixed SOTA set.
+
+- id: implied_k_median
+  section: anchor_split
+  source: results/implied_k_estimate_vs_baseline.csv
+  locator:
+    aggregate: median
+    column: implied_k
+  expected: 3.06
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: Median implied k* across the 20 models (descriptive; memo rounds to 3.1).
+
+- id: implied_k_min
+  section: anchor_split
+  source: results/implied_k_estimate_vs_baseline.csv
+  locator:
+    aggregate: min
+    column: implied_k
+  expected: 1.57
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: Smallest per-model implied k* (> 1 means all 20 point estimates exceed 1).
+
+- id: implied_k_models_n
+  section: anchor_split
+  source: results/implied_k_estimate_vs_baseline.csv
+  locator:
+    aggregate: count
+    column: agent
   expected: 20
-  tol: 0
-  note: Number of models compared in the replication gate.
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Models with an implied k*.
 
-- id: replication_gate_all_models_rel_diff_zero
-  source: results/replication_summary.json
-  locator: max_abs_rel_diff_p50_all_models
-  expected: 0.0
-  tol: 0.0000005
-  note: Maximum absolute relative p50 difference across all compared models; zero to six decimal places.
+- id: implied_k_ci_excludes_1_above_n
+  section: anchor_split
+  source: results/implied_k_estimate_vs_baseline.csv
+  locator:
+    aggregate: count
+    column: ci_lo
+    where:
+    - column: ci_lo
+      op: '>'
+      value: 1
+  expected: 3
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Models whose k* 95% CI lies entirely above 1.
+
+- id: implied_k_ci_excludes_1_below_n
+  section: anchor_split
+  source: results/implied_k_estimate_vs_baseline.csv
+  locator:
+    aggregate: count
+    column: ci_hi
+    where:
+    - column: ci_hi
+      op: <
+      value: 1
+  expected: 0
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: Models whose k* 95% CI lies entirely below 1.
+
+- id: estall_k0p5_opus46_p50_change
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: &id006
+      variant: estall_k0.5
+    column: frontier_p50_change
+  expected: -0.261
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k0.5: Opus 4.6 p50 change vs k=1.'
+
+- id: estall_k0p5_doubling_change_fixed
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id006
+    column: doubling_change_fixed_sota
+  expected: 0.04
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k0.5: doubling-time change, fixed SOTA set.'
+
+- id: estall_k0p5_opus46_p50_change_ci_lo
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id006
+    column: frontier_p50_change_ci
+    interval: lo
+  expected: -0.397
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k0.5: 95% CI lo of the Opus 4.6 p50 change (seeds 42+i).'
+
+- id: estall_k0p5_doubling_change_fixed_ci_lo
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id006
+    column: doubling_change_fixed_sota_ci
+    interval: lo
+  expected: -0.014
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k0.5: 95% CI lo of the doubling change, fixed SOTA (seeds 42+i).'
+
+- id: estall_k0p5_opus46_p50_change_ci_hi
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id006
+    column: frontier_p50_change_ci
+    interval: hi
+  expected: 0.032
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k0.5: 95% CI hi of the Opus 4.6 p50 change (seeds 42+i).'
+
+- id: estall_k0p5_doubling_change_fixed_ci_hi
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id006
+    column: doubling_change_fixed_sota_ci
+    interval: hi
+  expected: 0.098
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k0.5: 95% CI hi of the doubling change, fixed SOTA (seeds 42+i).'
+
+- id: estall_k0p5_doubling_change_metr_rule
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id006
+    column: doubling_change_variant_sota
+  expected: 0.015
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k0.5: doubling-time change, METR SOTA rule re-applied.'
+
+- id: estall_k0p75_opus46_p50_change
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: &id007
+      variant: estall_k0.75
+    column: frontier_p50_change
+  expected: -0.136
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k0.75: Opus 4.6 p50 change vs k=1.'
+
+- id: estall_k0p75_doubling_change_fixed
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id007
+    column: doubling_change_fixed_sota
+  expected: 0.02
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k0.75: doubling-time change, fixed SOTA set.'
+
+- id: estall_k0p75_opus46_p50_change_ci_lo
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id007
+    column: frontier_p50_change_ci
+    interval: lo
+  expected: -0.202
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k0.75: 95% CI lo of the Opus 4.6 p50 change (seeds 42+i).'
+
+- id: estall_k0p75_doubling_change_fixed_ci_lo
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id007
+    column: doubling_change_fixed_sota_ci
+    interval: lo
+  expected: -0.0
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k0.75: 95% CI lo of the doubling change, fixed SOTA (seeds 42+i).'
+
+- id: estall_k0p75_opus46_p50_change_ci_hi
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id007
+    column: frontier_p50_change_ci
+    interval: hi
+  expected: -0.028
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k0.75: 95% CI hi of the Opus 4.6 p50 change (seeds 42+i).'
+
+- id: estall_k0p75_doubling_change_fixed_ci_hi
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id007
+    column: doubling_change_fixed_sota_ci
+    interval: hi
+  expected: 0.042
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k0.75: 95% CI hi of the doubling change, fixed SOTA (seeds 42+i).'
+
+- id: estall_k0p75_doubling_change_metr_rule
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id007
+    column: doubling_change_variant_sota
+  expected: 0.029
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k0.75: doubling-time change, METR SOTA rule re-applied.'
+
+- id: estall_k1p5_opus46_p50_change
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: &id008
+      variant: estall_k1.5
+    column: frontier_p50_change
+  expected: 0.277
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k1.5: Opus 4.6 p50 change vs k=1.'
+
+- id: estall_k1p5_doubling_change_fixed
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id008
+    column: doubling_change_fixed_sota
+  expected: -0.034
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k1.5: doubling-time change, fixed SOTA set.'
+
+- id: estall_k1p5_opus46_p50_change_ci_lo
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id008
+    column: frontier_p50_change_ci
+    interval: lo
+  expected: 0.117
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k1.5: 95% CI lo of the Opus 4.6 p50 change (seeds 42+i).'
+
+- id: estall_k1p5_doubling_change_fixed_ci_lo
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id008
+    column: doubling_change_fixed_sota_ci
+    interval: lo
+  expected: -0.06
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k1.5: 95% CI lo of the doubling change, fixed SOTA (seeds 42+i).'
+
+- id: estall_k1p5_opus46_p50_change_ci_hi
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id008
+    column: frontier_p50_change_ci
+    interval: hi
+  expected: 0.416
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k1.5: 95% CI hi of the Opus 4.6 p50 change (seeds 42+i).'
+
+- id: estall_k1p5_doubling_change_fixed_ci_hi
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id008
+    column: doubling_change_fixed_sota_ci
+    interval: hi
+  expected: -0.008
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k1.5: 95% CI hi of the doubling change, fixed SOTA (seeds 42+i).'
+
+- id: estall_k1p5_doubling_change_metr_rule
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id008
+    column: doubling_change_variant_sota
+  expected: -0.034
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k1.5: doubling-time change, METR SOTA rule re-applied.'
+
+- id: estall_k2_opus46_p50_change
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: &id009
+      variant: estall_k2.0
+    column: frontier_p50_change
+  expected: 0.553
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k2.0: Opus 4.6 p50 change vs k=1.'
+
+- id: estall_k2_doubling_change_fixed
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id009
+    column: doubling_change_fixed_sota
+  expected: -0.062
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k2.0: doubling-time change, fixed SOTA set.'
+
+- id: estall_k2_opus46_p50_change_ci_lo
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id009
+    column: frontier_p50_change_ci
+    interval: lo
+  expected: 0.259
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k2.0: 95% CI lo of the Opus 4.6 p50 change (seeds 42+i).'
+
+- id: estall_k2_doubling_change_fixed_ci_lo
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id009
+    column: doubling_change_fixed_sota_ci
+    interval: lo
+  expected: -0.101
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k2.0: 95% CI lo of the doubling change, fixed SOTA (seeds 42+i).'
+
+- id: estall_k2_opus46_p50_change_ci_hi
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id009
+    column: frontier_p50_change_ci
+    interval: hi
+  expected: 0.847
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k2.0: 95% CI hi of the Opus 4.6 p50 change (seeds 42+i).'
+
+- id: estall_k2_doubling_change_fixed_ci_hi
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id009
+    column: doubling_change_fixed_sota_ci
+    interval: hi
+  expected: -0.021
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k2.0: 95% CI hi of the doubling change, fixed SOTA (seeds 42+i).'
+
+- id: estall_k2_doubling_change_metr_rule
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id009
+    column: doubling_change_variant_sota
+  expected: -0.062
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k2.0: doubling-time change, METR SOTA rule re-applied.'
+
+- id: estlong_k0p5_opus46_p50_change
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: &id010
+      variant: estlong_k0.5
+    column: frontier_p50_change
+  expected: -0.208
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estlong_k0.5: Opus 4.6 p50 change vs k=1.'
+
+- id: estlong_k0p5_doubling_change_fixed
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id010
+    column: doubling_change_fixed_sota
+  expected: 0.053
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estlong_k0.5: doubling-time change, fixed SOTA set.'
+
+- id: estlong_k0p5_opus46_p50_change_ci_lo
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id010
+    column: frontier_p50_change_ci
+    interval: lo
+  expected: -0.337
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estlong_k0.5: 95% CI lo of the Opus 4.6 p50 change (seeds 42+i).'
+
+- id: estlong_k0p5_doubling_change_fixed_ci_lo
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id010
+    column: doubling_change_fixed_sota_ci
+    interval: lo
+  expected: 0.024
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estlong_k0.5: 95% CI lo of the doubling change, fixed SOTA (seeds 42+i).'
+
+- id: estlong_k0p5_opus46_p50_change_ci_hi
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id010
+    column: frontier_p50_change_ci
+    interval: hi
+  expected: -0.028
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estlong_k0.5: 95% CI hi of the Opus 4.6 p50 change (seeds 42+i).'
+
+- id: estlong_k0p5_doubling_change_fixed_ci_hi
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id010
+    column: doubling_change_fixed_sota_ci
+    interval: hi
+  expected: 0.081
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estlong_k0.5: 95% CI hi of the doubling change, fixed SOTA (seeds 42+i).'
+
+- id: estlong_k0p5_doubling_change_metr_rule
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id010
+    column: doubling_change_variant_sota
+  expected: 0.059
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estlong_k0.5: doubling-time change, METR SOTA rule re-applied.'
+
+- id: estlong_k2_opus46_p50_change
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: &id011
+      variant: estlong_k2.0
+    column: frontier_p50_change
+  expected: 0.385
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estlong_k2.0: Opus 4.6 p50 change vs k=1.'
+
+- id: estlong_k2_doubling_change_fixed
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id011
+    column: doubling_change_fixed_sota
+  expected: -0.056
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estlong_k2.0: doubling-time change, fixed SOTA set.'
+
+- id: estlong_k2_opus46_p50_change_ci_lo
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id011
+    column: frontier_p50_change_ci
+    interval: lo
+  expected: 0.176
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estlong_k2.0: 95% CI lo of the Opus 4.6 p50 change (seeds 42+i).'
+
+- id: estlong_k2_doubling_change_fixed_ci_lo
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id011
+    column: doubling_change_fixed_sota_ci
+    interval: lo
+  expected: -0.081
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estlong_k2.0: 95% CI lo of the doubling change, fixed SOTA (seeds 42+i).'
+
+- id: estlong_k2_opus46_p50_change_ci_hi
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id011
+    column: frontier_p50_change_ci
+    interval: hi
+  expected: 0.689
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estlong_k2.0: 95% CI hi of the Opus 4.6 p50 change (seeds 42+i).'
+
+- id: estlong_k2_doubling_change_fixed_ci_hi
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id011
+    column: doubling_change_fixed_sota_ci
+    interval: hi
+  expected: -0.032
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estlong_k2.0: 95% CI hi of the doubling change, fixed SOTA (seeds 42+i).'
+
+- id: estlong_k2_doubling_change_metr_rule
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id011
+    column: doubling_change_variant_sota
+  expected: -0.056
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estlong_k2.0: doubling-time change, METR SOTA rule re-applied.'
+
+- id: estall_k3_opus46_p50_change
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: &id012
+      variant: estall_k3.0
+    column: frontier_p50_change
+  expected: 1.099
+  tol: 0.0005
+  fmt: '{:+.0f}%'
+  scale: 100
+  note: 'estall_k3.0: Opus 4.6 p50 change vs k=1.'
+
+- id: estall_k3_doubling_change_fixed
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id012
+    column: doubling_change_fixed_sota
+  expected: -0.103
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k3.0: doubling-time change, fixed SOTA set.'
+
+- id: estall_k4_opus46_p50_change
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: &id013
+      variant: estall_k4.0
+    column: frontier_p50_change
+  expected: 1.637
+  tol: 0.0005
+  fmt: '{:+.0f}%'
+  scale: 100
+  note: 'estall_k4.0: Opus 4.6 p50 change vs k=1.'
+
+- id: estall_k4_doubling_change_fixed
+  section: k_sensitivity
+  source: results/k2_readout.csv
+  locator:
+    row: *id013
+    column: doubling_change_fixed_sota
+  expected: -0.132
+  tol: 0.0005
+  fmt: '{:+.1f}%'
+  scale: 100
+  note: 'estall_k4.0: doubling-time change, fixed SOTA set.'
+
+- id: k2_max_p50_change_in_range
+  section: k_sensitivity
+  source: results/k2_summary.json
+  locator: max_abs_frontier_p50_change_in_range
+  expected: 0.553
+  tol: 0.0005
+  fmt: '{:.1f}%'
+  scale: 100
+  note: 'K2: max |Opus 4.6 p50 change| for k in [0.5, 2].'
+
+- id: k2_max_doubling_change_in_range
+  section: k_sensitivity
+  source: results/k2_summary.json
+  locator: max_abs_doubling_change_in_range_fixed_sota
+  expected: 0.062
+  tol: 0.0005
+  fmt: '{:.1f}%'
+  scale: 100
+  note: 'K2: max |doubling change| for k in [0.5, 2], fixed SOTA.'
+
+- id: k2_p50_threshold
+  section: k_sensitivity
+  source: results/k2_summary.json
+  locator: p50_threshold
+  expected: 0.15
+  tol: 0.005
+  fmt: '{:.0f}%'
+  scale: 100
+  note: K2 p50 threshold (pre-set).
+
+- id: k2_doubling_threshold
+  section: k_sensitivity
+  source: results/k2_summary.json
+  locator: doubling_threshold
+  expected: 0.1
+  tol: 0.005
+  fmt: '{:.0f}%'
+  scale: 100
+  note: K2 doubling threshold (pre-set).
+
+- id: k2_p50_criterion_met
+  section: k_sensitivity
+  source: results/k2_summary.json
+  locator: p50_criterion_met
+  expected: true
+  tol: 0
+  note: K2 p50 criterion met (boolean).
+
+- id: k2_doubling_criterion_met
+  section: k_sensitivity
+  source: results/k2_summary.json
+  locator: doubling_criterion_met
+  expected: false
+  tol: 0
+  note: K2 doubling criterion met (boolean).
+
+- id: estall_k2_gpt4_0314_p50_ratio
+  section: k_sensitivity
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: estall_k2.0
+      agent: GPT-4 0314
+    column: p50_ratio_vs_all
+  expected: 1.16
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'estall k=2: GPT-4 0314 p50 / p50(k=1).'
+
+- id: estall_k2_sonnet37_p50_ratio
+  section: k_sensitivity
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: estall_k2.0
+      agent: Claude 3.7 Sonnet (Inspect)
+    column: p50_ratio_vs_all
+  expected: 1.3
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'estall k=2: Claude 3.7 Sonnet (Inspect) p50 / p50(k=1).'
+
+- id: estall_k2_gpt5_p50_ratio
+  section: k_sensitivity
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: estall_k2.0
+      agent: GPT-5 (Inspect)
+    column: p50_ratio_vs_all
+  expected: 1.47
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'estall k=2: GPT-5 (Inspect) p50 / p50(k=1).'
+
+- id: estall_k2_opus46_p50_ratio
+  section: k_sensitivity
+  source: results/horizons_by_variant.csv
+  locator:
+    row:
+      variant: estall_k2.0
+      agent: Claude Opus 4.6 (Inspect)
+    column: p50_ratio_vs_all
+  expected: 1.55
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'estall k=2: Claude Opus 4.6 (Inspect) p50 / p50(k=1).'
+
+- id: estlong_k0p5_opus46_p50_h
+  section: k_sensitivity
+  source: results/memo_table_horizons.csv
+  locator:
+    row:
+      variant: estlong_k0.5
+      agent: Claude Opus 4.6 (Inspect)
+    column: p50_h
+  expected: 9.49
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'estlong k=0.5: Opus 4.6 p50 in hours (scoping probe check).'
+
+- id: estlong_k2_opus46_p50_h
+  section: k_sensitivity
+  source: results/memo_table_horizons.csv
+  locator:
+    row:
+      variant: estlong_k2.0
+      agent: Claude Opus 4.6 (Inspect)
+    column: p50_h
+  expected: 16.59
+  tol: 0.005
+  fmt: '{:.2f}'
+  note: 'estlong k=2.0: Opus 4.6 p50 in hours (scoping probe check).'
+
+- id: k4_mixed_binarized_pairs
+  section: k4
+  source: results/k4_check.json
+  locator: n_task_scorecont_pairs_with_mixed_binarized
+  expected: 0
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: (task, score_cont) pairs with mixed score_binarized.
+
+- id: k4_usage_limits_failures
+  section: k4
+  source: results/k4_check.json
+  locator: fatal_error_from_by_score_binarized.usageLimits.0
+  expected: 943
+  tol: 0.5
+  fmt: '{:,.0f}'
+  note: usageLimits runs scored 0.
+
+- id: k4_usage_limits_successes
+  section: k4
+  source: results/k4_check.json
+  locator: fatal_error_from_by_score_binarized.usageLimits.1
+  expected: 54
+  tol: 0.5
+  fmt: '{:.0f}'
+  note: usageLimits runs scored 1.
+
+- id: k4_code_hits_disqualification
+  section: k4
+  source: results/k4_check.json
+  locator: code_hits_for_disqualification_terms
+  expected: []
+  tol: 0
+  note: Grep hits for disqualification terms in METR's public code (empty list).
