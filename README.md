@@ -33,6 +33,7 @@ Details, tables and kill criteria: [`PILOT-MEMO.md`](PILOT-MEMO.md).
 ./run.sh   # about 7 min from a fresh clone on a 10-core laptop (setup included), CPU only
 ```
 
+- Needs `git`, `curl`, `shasum` and [`uv`](https://docs.astral.sh/uv/) on the PATH, and network access for setup.
 - `setup.sh` fetches only the pinned commit `52cb829` of `METR/eval-analysis-public` (depth 1), checks the sha256 of `runs.jsonl`,
   downloads `metr.org/assets/benchmark_results_1_1.yaml`, and builds `.venv` with the versions pinned in
   `requirements.lock.txt`.
